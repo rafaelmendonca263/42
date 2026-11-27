@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 import numpy as np
-from models import MinimalSource, MinimalSearchResults, StudentSearchResults
+from src.models import MinimalSource, MinimalSearchResults, StudentSearchResults
 import pickle
 
 

@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
-from models import MinimalSearchResults, StudentSearchResults
-from search import search_query
+from src.models import MinimalSearchResults, StudentSearchResults
+from src.search import search_query
 
 
 def run_search_dataset(
@@ -56,4 +56,4 @@ def run_search_dataset(
   out_file.write_text(
       json.dumps(student_results.model_dump(), indent=2), encoding="utf-8"
   )
-  print(f"Saved student_search_results to {out_file}[cite: 18]")
+  print(f"Saved student_search_results to {out_file}")

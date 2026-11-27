@@ -2,7 +2,7 @@ import pickle
 from pathlib import Path
 from rank_bm25 import BM25Okapi
 from tqdm import tqdm
-from models import MinimalSource
+from src.models import MinimalSource
 
 
 class Chunker:

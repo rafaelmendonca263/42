@@ -2,8 +2,9 @@ import json
 from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
-from models import MinimalAnswer, StudentSearchResultsAndAnswer, MinimalSource
-from search import search_query
+from src.models import MinimalAnswer, StudentSearchResultsAndAnswer, MinimalSource
+from src.search import search_query
+from tqdm import tqdm
 
 MODEL_NAME = "Qwen/Qwen3-0.6B"
 
@@ -48,13 +49,17 @@ class RAGGenerator:
         context = "\n\n".join(context_parts)
 
         prompt = (
-            "You are a helpful coding assistant. Answer the user's question accurately "
-            "based strictly on the provided context below. If the answer cannot be found in the context, "
-            "say so clearly.\n\n"
+            "You are a precise coding assistant. Answer the user's question directly and concisely "
+            "based ONLY on the provided context. Do not show your reasoning, do not write internal monologues, "
+            "and do not include empty code blocks or markdown boxes. If the answer is not in the context, "
+            "just say 'Information not found in context'.\n\n"
             f"Context:\n{context}\n\n"
             f"Question: {question}\n\n"
             "Answer:"
         )
+
+        if self.tokenizer.pad_token_id is None:
+            self.tokenizer.pad_token_id = self.tokenizer.eos_token_id
 
         inputs = self.tokenizer(prompt, return_tensors="pt")
         device = next(self.model.parameters()).device
@@ -66,7 +71,10 @@ class RAGGenerator:
                 max_new_tokens=max_new_tokens,
                 temperature=0.2,
                 do_sample=True,
-                pad_token_id=self.tokenizer.eos_token_id,
+                repetition_penalty=1.15,
+                no_repeat_ngram_size=3,
+                pad_token_id=self.tokenizer.pad_token_id,
+                eos_token_id=self.tokenizer.eos_token_id,
             )
 
         input_len = inputs["input_ids"].shape[1]
@@ -92,7 +100,8 @@ def run_answer_dataset(
     minimal_answers = []
 
     print(f"A gerar respostas para {len(search_results)} perguntas...")
-    for item in search_results:
+    
+    for item in tqdm(search_results, desc="Progresso"):
         q_id = item.get("question_id")
         q_text = item.get("question")
         raw_sources = item.get("retrieved_sources", [])

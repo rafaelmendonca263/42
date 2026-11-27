@@ -19,6 +19,21 @@ install:
 run: install
 	uv run python -m src search_dataset --dataset_path data/datasets/UnansweredQuestions/dataset_docs_public.json --k 10 --save_directory data/output/search_results/UnansweredQuestions
 
+run_all: setup-cache install
+	@echo "\n--- 1/6: Indexação ---\n"
+	uv run python -m src index --max_chunk_size 2000
+	@echo "\n--- 2/6: Search Individual ---\n"
+	uv run python -m src search --query "how to create a pipeline" --k 5
+	@echo "\n--- 3/6: Search Dataset ---\n"
+	uv run python -m src search_dataset --dataset_path data/datasets/datasets_public/public/UnansweredQuestions/dataset_docs_public.json --k 5 --save_directory data/output/search_results
+	@echo "\n--- 4/6: Answer Individual ---\n"
+	uv run python -m src answer --query "how to create a pipeline" --k 3
+	@echo "\n--- 5/6: Answer Dataset ---\n"
+	uv run python -m src answer_dataset --student_search_results_path data/output/search_results/dataset_docs_public.json --save_directory data/output/answers
+	@echo "\n--- 6/6: Evaluate ---\n"
+	uv run python -m src evaluate --student_search_results_path data/output/search_results/dataset_docs_public.json --dataset_path data/datasets/datasets_public/public/UnansweredQuestions/dataset_docs_public.json
+	@echo "✅ Pipeline completo validado com sucesso!"
+
 test: install
 	uv run pytest tests/ -v
 

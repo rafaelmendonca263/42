@@ -1,8 +1,8 @@
 import fire
-from dataset import run_search_dataset
-from generate import RAGGenerator, run_answer_dataset
-from index import index_corpus
-from search import search_query
+from src.dataset import run_search_dataset
+from src.generate import RAGGenerator, run_answer_dataset
+from src.index import index_corpus
+from src.search import search_query
 
 
 class RAGCLI:
@@ -28,7 +28,7 @@ class RAGCLI:
       k: int = 5,
       processed_dir: str = "data/processed",
   ) -> None:
-    """Retorna os top-k sources para uma única query[cite: 12, 17]."""
+    """Retorna os top-k sources para uma única query."""
     try:
       results = search_query(query=query, k=k, processed_dir=processed_dir)
       for res in results:
@@ -44,7 +44,7 @@ class RAGCLI:
       k: int = 5,
       save_directory: str = "data/output/search_results",
   ) -> None:
-    """Executa a pesquisa sobre um dataset completo e guarda em JSON[cite: 17, 18]."""
+    """Executa a pesquisa sobre um dataset completo e guarda em JSON."""
     try:
       run_search_dataset(
           dataset_path=dataset_path, k=k, save_directory=save_directory
@@ -53,7 +53,7 @@ class RAGCLI:
       print(f"Erro ao processar o dataset: {e}")
 
   def answer(self, query: str, k: int = 5) -> None:
-    """Responde a uma única query utilizando o contexto recuperado[cite: 12, 17]."""
+    """Responde a uma única query utilizando o contexto recuperado."""
     try:
       sources = search_query(query=query, k=k)
       generator = RAGGenerator()
@@ -68,7 +68,7 @@ class RAGCLI:
       student_search_results_path: str,
       save_directory: str = "data/output/search_results_and_answer",
   ) -> None:
-    """Gera respostas para um dataset de resultados de busca[cite: 17, 19]."""
+    """Gera respostas para um dataset de resultados de busca."""
     try:
       run_answer_dataset(
           student_search_results_path=student_search_results_path,
@@ -80,7 +80,7 @@ class RAGCLI:
   def evaluate(
       self, student_search_results_path: str, dataset_path: str, k: int = 10
   ) -> None:
-    """Avalia o recall@k[cite: 17, 20]."""
+    """Avalia o recall@k."""
     print(f"A avaliar resultados de {student_search_results_path} com k={k}")
 
 
