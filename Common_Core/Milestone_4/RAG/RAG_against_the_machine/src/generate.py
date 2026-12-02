@@ -32,7 +32,7 @@ class RAGGenerator:
                 self.model = self.model.to("cpu")
 
     def generate_answer(
-        self, question: str, sources: list[MinimalSource], max_new_tokens: int = 512
+        self, question: str, sources: list[MinimalSource], max_new_tokens: int = 128
     ) -> str:
         """Gera uma resposta em linguagem natural com base nos chunks recuperados."""
         self._load_model()

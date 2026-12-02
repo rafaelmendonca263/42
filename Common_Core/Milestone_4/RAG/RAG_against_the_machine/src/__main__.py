@@ -85,4 +85,7 @@ class RAGCLI:
 
 
 if __name__ == "__main__":
-  fire.Fire(RAGCLI)
+  try:
+    fire.Fire(RAGCLI)
+  except BaseException as e:
+    raise(e)
