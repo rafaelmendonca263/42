@@ -27,3 +27,14 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src"]
+
+[tool.mypy]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+    "rank_bm25.*",
+    "tqdm.*",
+    "fire.*"
+]
+ignore_missing_imports = true
